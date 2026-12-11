@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AMS Portal | GUSCO Asset Management & R&R</title>
+<meta name="description" content="ศูนย์รวมระบบงานและข่าวประกาศ แผนก AMS (Asset Management & R&R) GUSCO">
+<meta name="theme-color" content="#1652f0">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="64x64" href="favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="AMS Portal">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+  /* =========================================================
+   *  AMS Portal — GitHub Pages edition
+   *  ข้อมูลดึงสดจาก Google Sheet (Sheet1 = ระบบงาน, News = ข่าวประกาศ)
+   * ========================================================= */
+  :root{
+    --blue:#1652f0; --blue-2:#3b82f6; --cyan:#22d3ee;
+    --ink:#0f1e3d; --muted:#5b6b88; --line:#e3e9f5;
+    --bg:#f5f8ff; --card:#ffffff; --radius:18px;
+    --shadow:0 10px 30px -12px rgba(22,82,240,.25);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:'IBM Plex Sans Thai','Inter',system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.55}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+
+  /* ---------- Top bar ---------- */
+  .topbar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+  .topbar .wrap{display:flex;align-items:center;gap:14px;height:64px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700}
+  .brand-badge{width:40px;height:40px;border-radius:10px;object-fit:contain}
+  .brand small{display:block;font-weight:500;color:var(--muted);font-size:12px;line-height:1}
+  .nav{margin-left:auto;display:flex;gap:4px}
+  .nav a{padding:8px 14px;border-radius:999px;font-size:14px;color:var(--muted);font-weight:500}
+  .nav a:hover{background:#eef3ff;color:var(--blue)}
+
+  /* ---------- Hero ---------- */
+  .hero{position:relative;overflow:hidden;background:linear-gradient(160deg,#0b2a7a 0%,#1652f0 55%,#3b82f6 100%);color:#fff}
+  .hero .wrap{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:30px;align-items:center;padding-top:56px;padding-bottom:70px}
+  .hero-art{position:absolute;inset:0;z-index:1;opacity:.18}
+  .eyebrow{display:inline-flex;gap:8px;align-items:center;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);font-size:13px}
+  .eyebrow i{width:8px;height:8px;border-radius:50%;background:#4ade80;box-shadow:0 0 0 4px rgba(74,222,128,.25)}
+  .hero h1{font-size:clamp(28px,4.2vw,46px);line-height:1.2;margin:16px 0 12px;font-weight:700}
+  .hero h1 span{background:linear-gradient(90deg,#fff,#a5f3fc);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p{color:#dbe6ff;max-width:560px;margin:0 0 24px}
+  .search{display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;padding:6px 6px 6px 16px;max-width:520px;box-shadow:0 12px 30px -10px rgba(0,0,0,.35)}
+  .search input{flex:1;border:0;outline:0;font:inherit;font-size:15px;color:var(--ink);background:transparent;min-width:0}
+  .search button{border:0;background:var(--blue);color:#fff;font:600 14px inherit;font-family:inherit;padding:10px 18px;border-radius:10px;cursor:pointer}
+  .glass{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);border-radius:22px;padding:22px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .stat{background:rgba(255,255,255,.14);border-radius:16px;padding:16px}
+  .stat b{display:block;font:800 30px Inter}
+  .stat span{font-size:13px;color:#dbe6ff}
+  .glass h3{margin:0 0 12px;font-size:15px;font-weight:600}
+
+  /* ---------- Sections ---------- */
+  section{padding:42px 0 10px}
+  .sec-head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:18px}
+  .sec-head h2{margin:0;font-size:24px}
+  .sec-head p{margin:4px 0 0;color:var(--muted);font-size:14px}
+  .chip-count{font:600 13px Inter;color:var(--blue);background:#eaf0ff;padding:6px 12px;border-radius:999px;white-space:nowrap}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+  .app{position:relative;display:flex;flex-direction:column;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;transition:.2s;min-height:170px}
+  .app:hover{transform:translateY(-3px);box-shadow:var(--shadow);border-color:#c9d7ff}
+  .app .ico{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;background:#eaf0ff;color:var(--blue)}
+  .app .ico svg{width:24px;height:24px}
+  .app h3{margin:0;font-size:16.5px;line-height:1.35}
+  .app p{margin:0;color:var(--muted);font-size:14px;flex:1}
+  .app .go{display:flex;align-items:center;justify-content:space-between;font-size:13px;color:var(--blue);font-weight:600;border-top:1px dashed var(--line);padding-top:10px}
+  .tag{font:600 11px Inter;letter-spacing:.3px;padding:3px 8px;border-radius:6px;background:#f1f5f9;color:#475569}
+  .tag.ext{background:#fff4e5;color:#b45309}
+  .empty{padding:30px;text-align:center;color:var(--muted);background:#fff;border:1px dashed var(--line);border-radius:var(--radius)}
+
+  .news{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+  .news-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:20px;cursor:pointer;transition:.2s;border-left:5px solid var(--accent,#1652f0)}
+  .news-card:hover{box-shadow:var(--shadow)}
+  .news-card .meta{display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--muted);margin-bottom:8px}
+  .news-card h3{margin:0 0 8px;font-size:16.5px}
+  .news-card p{margin:0;color:var(--muted);font-size:14px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .news-card .more{margin-top:10px;font-size:13px;color:var(--blue);font-weight:600}
+
+  /* ---------- Modal ---------- */
+  .modal{position:fixed;inset:0;background:rgba(15,30,61,.55);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+  .modal.open{display:flex}
+  .modal-box{background:#fff;border-radius:20px;max-width:720px;width:100%;max-height:86vh;overflow:auto;padding:26px 28px;position:relative}
+  .modal-box h3{margin:6px 0 12px;font-size:20px}
+  .modal-box .body{white-space:pre-line;color:#334155;font-size:15px}
+  .close{position:absolute;top:14px;right:14px;border:0;background:#f1f5f9;width:36px;height:36px;border-radius:10px;cursor:pointer;font-size:18px}
+
+  footer{margin-top:50px;padding:26px 0;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+  footer .wrap{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}
+  .status{display:inline-flex;align-items:center;gap:6px}
+  .dot{width:8px;height:8px;border-radius:50%;background:#94a3b8}
+  .dot.live{background:#22c55e}.dot.off{background:#f59e0b}
+
+  @media (max-width:860px){
+    .hero .wrap{grid-template-columns:minmax(0,1fr);padding-top:36px;padding-bottom:46px}
+    .nav{display:none}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <div class="brand">
+      <img class="brand-badge" src="ams-logo.png" alt="AMS">
+      <div>AMS Portal<small>GUSCO · Asset Management & R&R</small></div>
+    </div>
+    <nav class="nav">
+      <a href="#systems">ระบบงาน</a>
+      <a href="#news">ข่าวประกาศ</a>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <!-- ภาพลายเส้นงานวิศวกรรม: ท่อ เฟือง ปั๊ม -->
+  <svg class="hero-art" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMid slice" fill="none" stroke="#fff" stroke-width="2">
+    <path d="M0 330 H380 V250 H620 V330 H1200"/><path d="M0 350 H400 V270 H600 V350 H1200"/>
+    <circle cx="500" cy="200" r="46"/><circle cx="500" cy="200" r="14"/>
+    <g transform="translate(980 120)"><circle r="62"/><circle r="22"/>
+      <path d="M0-80V-62M0 62V80M-80 0H-62M62 0H80M-57-57-44-44M44 44 57 57M-57 57-44 44M44-44 57-57"/></g>
+    <g transform="translate(1100 260)"><circle r="34"/><circle r="11"/>
+      <path d="M0-46V-34M0 34V46M-46 0H-34M34 0H46"/></g>
+    <rect x="740" y="210" width="120" height="120" rx="10"/><path d="M740 250H860M800 210V160H900"/>
+    <path d="M120 330V160H220V330M120 200H220M120 240H220M120 280H220"/>
+    <path d="M60 80 Q300 20 560 90 T1180 60" stroke-dasharray="6 8"/>
+  </svg>
+  <div class="wrap">
+    <div>
+      <span class="eyebrow"><i></i> แผนก AMS · Asset Management & R&R</span>
+      <h1>ศูนย์รวมระบบงาน<br><span>บริหารทรัพย์สิน & R&R</span></h1>
+      <p>เข้าถึงระบบติดตามงาน RR, คลัง TOR, ราคากลาง, อายุทรัพย์สิน และข่าวประกาศของแผนก AMS ได้จากที่เดียว</p>
+      <form class="search" onsubmit="event.preventDefault();document.getElementById('systems').scrollIntoView({behavior:'smooth'})">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5b6b88" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="ค้นหาระบบ เช่น TOR, RR2027, ราคากลาง..." autocomplete="off">
+        <button type="submit">ค้นหา</button>
+      </form>
+    </div>
+    <div class="glass">
+      <h3>ภาพรวมพอร์ทัล</h3>
+      <div class="stats">
+        <div class="stat"><b id="stApps">–</b><span>ระบบงาน</span></div>
+        <div class="stat"><b id="stNews">–</b><span>ข่าวประกาศ</span></div>
+        <div class="stat"><b id="stRR">–</b><span>ระบบติดตาม RR / MM</span></div>
+        <div class="stat"><b id="stTOR">–</b><span>ระบบเกี่ยวกับ TOR</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+  <section id="systems">
+    <div class="sec-head">
+      <div><h2>ระบบงาน</h2><p>คลิกการ์ดเพื่อเปิดระบบในแท็บใหม่</p></div>
+      <span class="chip-count" id="appCount">กำลังโหลด…</span>
+    </div>
+    <div class="grid" id="apps"></div>
+  </section>
+
+  <section id="news">
+    <div class="sec-head">
+      <div><h2>ข่าวประกาศ</h2><p>ประกาศและข่าวสารจากแผนก AMS</p></div>
+      <span class="chip-count" id="newsCount">กำลังโหลด…</span>
+    </div>
+    <div class="news" id="newsList"></div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© <span id="yr"></span> แผนก AMS · GUSCO</span>
+    <span class="status"><span class="dot" id="dot"></span><span id="srcText">กำลังเชื่อมต่อ Google Sheet…</span></span>
+  </div>
+</footer>
+
+<div class="modal" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal-box">
+    <button class="close" onclick="closeModal()" aria-label="ปิด">✕</button>
+    <div class="meta" id="mMeta" style="font-size:13px;color:#5b6b88"></div>
+    <h3 id="mTitle"></h3>
+    <div class="body" id="mBody"></div>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+ *  ★ ตั้งค่า: ID ของ Google Sheet และชื่อชีต
+ *  ชีตต้องแชร์แบบ "ทุกคนที่มีลิงก์ – ผู้มีสิทธิ์อ่าน" เว็บจึงดึงข้อมูลได้
+ * ========================================================= */
+const SHEET_ID   = '14BYbs_25He1q3dQYmhgDsFOB_OF0EyID_Wccg2GZLBg';
+const SHEET_APPS = 'Sheet1';
+const SHEET_NEWS = 'News';
+
+/* ข้อมูลสำรอง (ใช้เมื่อดึงจาก Sheet ไม่ได้) — คัดลอกจากชีต ณ 11/12/2026 */
+const FALLBACK_APPS = [
+  ['RR2027 Tracking','https://script.google.com/macros/s/AKfycbz_clWDIYbRCcGY8zB_EqfjwZdClVyeojfGo4MROzs6-gPl5w5deDYceIrsXRU8Zg9XNQ/exec','ติดตามความคืบหน้าโครงการ RR2027 ของแต่ละหน่วยงาน'],
+  ['Major Maintenance Tracking','https://script.google.com/macros/s/AKfycbxdq63-ZtRjskNxAqZm_cBNre8yzLGDn7VVn-jx5HwP5ZPZakMsbBi9PVUxfgaaDaQx/exec','ติดตามความคืบหน้า Major Maintenance ของแต่ละหน่วยงาน'],
+  ['Inventory Report','https://script.google.com/macros/s/AKfycbz-CXfNZ9sl8Kh063Es8mAEidxsMRG4CR_1EOfUIe8fGNR9u-fOD6JAT5rUfh_tRoFb/exec','แบบฟอร์มบันทึกการใช้ Inventory และ บันทึกรับของเข้า'],
+  ['Approved TOR และปริมาณงาน','https://script.google.com/macros/s/AKfycbyr5KgZVE79NRqevjCf9UakcdzzwGroNXh4z99r_H3TSF6CixBK4bjoK-mxxUtZ6xWA/exec','คลัง TOR ที่ได้รับอนุมัติแล้วพร้อมปริมาณงาน ใช้เป็นแนวทางในการจัดทำ TOR'],
+  ['ระบบ XiQMA เพื่ออนุมัติ TOR','http://bangkok.gusco.co.th/xiqma4/frmLogin.aspx','ระบบ XIQMA ของบริษัทสำหรับเสนอและอนุมัติ TOR'],
+  ['TOR Insigh','https://script.google.com/macros/s/AKfycbxbYEA-mJpi0xaa82A5rfY29tSPRZqzeYFY7tZzOnAgqeAgCuDCAiuIdwO-BU6P7qoe6g/exec','ข้อคิดเห็นผู้เชี่ยวชาญต่อ TOR'],
+  ['อายุทรัพย์สิน','https://script.google.com/macros/s/AKfycbyp1YmeI2Bu1eIiFvpNAME1PhyswPx_wwP-yEINdbx9izsy-LOIjk20Qnu1Cabh6FIC/exec','ข้อมูลอ้างอิงอายุทรัพย์สิน โครงสร้างพื้นฐาน เพื่อใช้ในการให้อายุสินทรัพย์งานเคลม กนอ.'],
+  ['RR2026 Tracking','https://script.google.com/macros/s/AKfycbzV1NNqDiih_qRoqkf5g5APuEKgedlEiwFkPNbcdF2Wl2AaktGt4V3YF59rZ_3na14f/exec','ติดตามความคืบหน้าโครงการ RR2026 ของแต่ละหน่วยงาน'],
+  ['ส่งมอบทรัพย์สินของงาน RR','https://script.google.com/macros/s/AKfycbwijT7y6qv70D45exPqMBnb-QMlfdLkN1wyixyMz_REVi1IQO_rV9wEdo8lgLufeD2Z3w/exec','บันทึกงานส่งมอบทรัพย์สินจากงาน RR ที่แล้วเสร็จ'],
+  ['ราคากลางงานถนน และงานท่อ','https://script.google.com/macros/s/AKfycbx_HpQMS_dX9a_x0ocMjqWLz2NsO3cMo0sQVk-AJjdVrCxxmX1CNp_sXyYWovC9KSNAKA/exec','เครื่องมือคำนวณราคากลางงานถนนและงานวางท่อ'],
+  ['คู่มือมาตรฐานงาน TOR พร้อม QR Code','https://script.google.com/macros/s/AKfycbwQ1-PzyFCxCL590OGfEKYV3DpjpyckH1wzyYaNtxQvcbUFkcsdqcDXcp8G_Mh0LYY8VQ/exec','คู่มือมาตรฐานการจัดทำ TOR เปิดดูได้สะดวกผ่าน QR Code'],
+  ['ENS Web','https://script.google.com/macros/s/AKfycbxb56UtyfrF4DmLs4ZtgTvIiNnhm327KMKY0PRNAM6NP_ocD2dwkyl4I2xDoKAJEPZQow/exec','Website รวบรวมระบบงานและข้อมูลของแผนก ENS']
+];
+const FALLBACK_NEWS = [
+  ['ประกาศการขอสิทธิ์เข้าถึงเอกสาร TOR ที่ได้รับอนุมัติแล้ว',
+   'ในการจัดทำเอกสารประกวดราคา/ขอบเขตงาน (TOR) ภายในองค์กร แผนก AMS ได้จัดทำระบบรวบรวม TOR ที่ได้รับอนุมัติแล้ว เพื่อให้หน่วยงานสามารถศึกษาและนำไปใช้เป็นแนวทางในการจัดทำ TOR สำหรับงานที่มีลักษณะใกล้เคียงกันได้\n\nการเข้าถึงข้อมูลดังกล่าวจะจำกัดเฉพาะผู้ที่ได้รับอนุญาตเท่านั้น โดยผู้ใช้งานจะต้องลงทะเบียนด้วยอีเมลที่ได้รับสิทธิ์ก่อนเข้าสู่ระบบ ทั้งนี้ เพื่อให้สามารถควบคุมการเข้าถึงข้อมูล ตรวจสอบการใช้งาน และรักษาความเหมาะสมของข้อมูลภายในองค์กร\n\nหน่วยงานที่ประสงค์จะใช้งานระบบ กรุณาแจ้งรายชื่อและอีเมลของผู้ใช้งานมายังแผนก AMS เป็นการส่วนตัว เพื่อดำเนินการลงทะเบียนและกำหนดสิทธิ์การเข้าถึงระบบ\n\nหมายเหตุ\n\nสิทธิ์การเข้าถึงจะผูกกับอีเมลที่ได้รับการลงทะเบียนเท่านั้น\nผู้ใช้งานสามารถนำเอกสารไปใช้เป็นแนวทางในการจัดทำ TOR ได้ แต่ควรพิจารณาปรับปรุงรายละเอียดให้เหมาะสมกับลักษณะงาน ขอบเขต และเงื่อนไขของแต่ละโครงการ\nการได้รับสิทธิ์เข้าถึงไม่ได้หมายความว่าสามารถคัดลอก TOR เดิมไปใช้งานได้ทั้งหมด โดยผู้จัดทำ TOR ยังคงต้องรับผิดชอบในการตรวจสอบความถูกต้อง ความครบถ้วน และความเหมาะสมของเอกสารก่อนนำไปใช้งานจริง\n\nหากมีข้อสงสัยหรือต้องการขอรับสิทธิ์การใช้งาน กรุณาติดต่อแผนก AMS เพื่อดำเนินการต่อไป',
+   'glacier','19/04/2026','e14580e2-c954-4531-a61f-8c68c4a69ba9']
+];
+
+/* สีตามคอลัมน์ type ของข่าว */
+const NEWS_COLORS = {glacier:'#38bdf8',info:'#1652f0',urgent:'#ef4444',warning:'#f59e0b',success:'#22c55e',event:'#8b5cf6'};
+
+/* ไอคอนตามคำในชื่อระบบ */
+const ICONS = {
+  chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  wrench:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.5-.6-.6-2.5z"/>',
+  box:'<path d="M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/>',
+  doc:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',
+  check:'<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/>',
+  bulb:'<path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  handover:'<path d="M3 12h4l3 3h4a2 2 0 0 0 0-4h-3M3 19h12l6-5"/><path d="M14 4h6v6"/>',
+  calc:'<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 6h8M8 11h2M12 11h2M8 15h2M12 15h2M16 11v6"/>',
+  qr:'<path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM18 18h3v3h-3z"/>',
+  globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+  link:'<path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>'
+};
+function pickIcon(name){
+  const n = name.toLowerCase();
+  if (/qr|คู่มือ/.test(n)) return 'qr';
+  if (/xiqma|อนุมัติ/.test(n)) return 'check';
+  if (/insig|ข้อคิดเห็น/.test(n)) return 'bulb';
+  if (/inventory|คลัง/.test(n)) return 'box';
+  if (/\btor\b/.test(n)) return 'doc';
+  if (/maintenance/.test(n)) return 'wrench';
+  if (/tracking|rr20/.test(n)) return 'chart';
+  if (/อายุ/.test(n)) return 'clock';
+  if (/ส่งมอบ/.test(n)) return 'handover';
+  if (/ราคา/.test(n)) return 'calc';
+  if (/web|ens/.test(n)) return 'globe';
+  return 'link';
+}
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- ดึงข้อมูลจาก Google Sheet (gviz JSON) ---------- */
+async function fetchSheet(name){
+  const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&headers=1&sheet=${encodeURIComponent(name)}&_=${Date.now()}`;
+  const res = await fetch(url, {cache:'no-store'});
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  const txt = await res.text();
+  const json = JSON.parse(txt.substring(txt.indexOf('{'), txt.lastIndexOf('}') + 1));
+  if (json.status === 'error') throw new Error('sheet error');
+  return json.table.rows.map(r => (r.c || []).map(c => c ? (c.f != null ? c.f : c.v) : ''));
+}
+
+let APPS = [], NEWS = [];
+
+function renderApps(){
+  const q = document.getElementById('q').value.trim().toLowerCase();
+  const list = APPS.filter(a => !q || (a.name + ' ' + a.desc).toLowerCase().includes(q));
+  document.getElementById('appCount').textContent = q ? `${list.length} / ${APPS.length} ระบบ` : `${APPS.length} ระบบ`;
+  const box = document.getElementById('apps');
+  if (!list.length){ box.innerHTML = '<div class="empty">ไม่พบระบบที่ค้นหา</div>'; return; }
+  box.innerHTML = list.map(a => {
+    const ext = !/script\.google\.com/.test(a.link);
+    return `<a class="app" href="${esc(a.link)}" target="_blank" rel="noopener">
+      <div style="display:flex;justify-content:space-between;align-items:start">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICONS[pickIcon(a.name)]}</svg></div>
+        <span class="tag ${ext ? 'ext' : ''}">${ext ? 'ระบบบริษัท' : 'Web App'}</span>
+      </div>
+      <h3>${esc(a.name)}</h3>
+      <p>${esc(a.desc)}</p>
+      <div class="go"><span>เปิดระบบ</span><span>↗</span></div>
+    </a>`;
+  }).join('');
+}
+
+function renderNews(){
+  document.getElementById('newsCount').textContent = `${NEWS.length} รายการ`;
+  const box = document.getElementById('newsList');
+  if (!NEWS.length){ box.innerHTML = '<div class="empty">ยังไม่มีข่าวประกาศ</div>'; return; }
+  box.innerHTML = NEWS.map((n, i) => `
+    <div class="news-card" style="--accent:${NEWS_COLORS[String(n.type).toLowerCase()] || '#1652f0'}" onclick="openNews(${i})">
+      <div class="meta"><span>📅 ${esc(n.date)}</span></div>
+      <h3>${esc(n.title)}</h3>
+      <p>${esc(n.detail)}</p>
+      <div class="more">อ่านต่อ →</div>
+    </div>`).join('');
+}
+
+function renderStats(){
+  document.getElementById('stApps').textContent = APPS.length;
+  document.getElementById('stNews').textContent = NEWS.length;
+  document.getElementById('stRR').textContent = APPS.filter(a => /tracking|rr20|maintenance/i.test(a.name)).length;
+  document.getElementById('stTOR').textContent = APPS.filter(a => /\btor\b/i.test(a.name)).length;
+}
+
+function openNews(i){
+  const n = NEWS[i];
+  document.getElementById('mMeta').textContent = '📅 ' + n.date;
+  document.getElementById('mTitle').textContent = n.title;
+  document.getElementById('mBody').textContent = n.detail;
+  document.getElementById('modal').classList.add('open');
+}
+function closeModal(){ document.getElementById('modal').classList.remove('open'); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+/* แปลงวันที่ dd/mm/yyyy เป็นตัวเลขไว้เรียงข่าวใหม่ → เก่า */
+function dateKey(s){
+  const m = String(s).match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+  return m ? (+m[3]) * 10000 + (+m[2]) * 100 + (+m[1]) : 0;
+}
+
+function load(appsRows, newsRows){
+  APPS = appsRows.filter(r => r[0] && r[1]).map(r => ({name:String(r[0]).replace(/\s+/g,' ').trim(), link:String(r[1]).trim(), desc:String(r[2] || '').replace(/\s+/g,' ').trim()}));
+  NEWS = newsRows.filter(r => r[0]).map(r => ({title:r[0], detail:r[1], type:r[2], date:r[3], id:r[4]}))
+                 .sort((a, b) => dateKey(b.date) - dateKey(a.date));
+  renderApps(); renderNews(); renderStats();
+}
+
+async function init(){
+  document.getElementById('yr').textContent = new Date().getFullYear();
+  document.getElementById('q').addEventListener('input', renderApps);
+  load(FALLBACK_APPS, FALLBACK_NEWS);   // แสดงข้อมูลสำรองก่อนทันที
+  const dot = document.getElementById('dot'), txt = document.getElementById('srcText');
+  try {
+    const [a, n] = await Promise.all([fetchSheet(SHEET_APPS), fetchSheet(SHEET_NEWS)]);
+    load(a, n);
+    dot.className = 'dot live';
+    txt.textContent = 'ข้อมูลสดจาก Google Sheet · ' + new Date().toLocaleTimeString('th-TH', {hour:'2-digit', minute:'2-digit'}) + ' น.';
+  } catch (e) {
+    dot.className = 'dot off';
+    txt.textContent = 'ใช้ข้อมูลสำรอง (ดึงจาก Sheet ไม่ได้ – ตรวจการแชร์ชีต)';
+    console.warn('Sheet fetch failed:', e);
+  }
+}
+init();
+</script>
+</body>
+</html>
